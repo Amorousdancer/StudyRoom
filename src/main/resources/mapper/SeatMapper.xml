@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studyroom.mapper.SeatMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.studyroom.entity.Seat">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="seat_number" property="seatNumber" jdbcType="VARCHAR"/>
+        <result column="seat_name" property="seatName" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="type" property="type" jdbcType="INTEGER"/>
+        <result column="area" property="area" jdbcType="VARCHAR"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="price_per_hour" property="pricePerHour" jdbcType="DECIMAL"/>
+        <result column="is_enabled" property="isEnabled" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, seat_number, seat_name, status, type, area, description, price_per_hour, is_enabled, create_time, update_time
+    </sql>
+    
+    <!-- 插入位置 -->
+    <insert id="insert" parameterType="com.example.studyroom.entity.Seat" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO seat (seat_number, seat_name, status, type, area, description, create_time, update_time)
+        VALUES (#{seatNumber}, #{seatName}, #{status}, #{type}, #{area}, #{description}, NOW(), NOW())
+    </insert>
+    
+    <!-- 根据ID删除位置 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM seat WHERE id = #{id}
+    </delete>
+    
+    <!-- 更新位置 -->
+    <update id="update" parameterType="com.example.studyroom.entity.Seat">
+        UPDATE seat
+        <set>
+            <if test="seatNumber != null and seatNumber != ''">
+                seat_number = #{seatNumber},
+            </if>
+            <if test="seatName != null and seatName != ''">
+                seat_name = #{seatName},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="type != null">
+                type = #{type},
+            </if>
+            <if test="area != null and area != ''">
+                area = #{area},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据ID查询位置 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM seat
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据ID查询位置（悲观锁） -->
+    <select id="selectByIdForUpdate" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM seat
+        WHERE id = #{id} FOR UPDATE
+    </select>
+    
+    <!-- 查询所有位置 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM seat
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 根据位置编号查询位置 -->
+    <select id="selectBySeatNumber" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM seat
+        WHERE seat_number = #{seatNumber}
+    </select>
+    
+    <!-- 根据状态查询位置 -->
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM seat
+        WHERE status = #{status}
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 根据区域查询位置 -->
+    <select id="selectByArea" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM seat
+        WHERE area = #{area}
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 分页查询位置 -->
+    <select id="selectByPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM seat
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 统计位置总数 -->
+    <select id="countAll" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM seat
+    </select>
+    
+</mapper>

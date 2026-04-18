@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studyroom.mapper.PackageMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.studyroom.entity.PackageInfo">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="duration_minutes" property="durationMinutes" jdbcType="INTEGER"/>
+        <result column="price" property="price" jdbcType="DECIMAL"/>
+        <result column="discount" property="discount" jdbcType="DECIMAL"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="is_enabled" property="isEnabled" jdbcType="TINYINT"/>
+        <result column="sort_order" property="sortOrder" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, name, duration_minutes, price, discount, description, is_enabled, sort_order, create_time, update_time
+    </sql>
+    
+    <!-- 插入套餐 -->
+    <insert id="insert" parameterType="com.example.studyroom.entity.PackageInfo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO package (name, duration_minutes, price, discount, description, is_enabled, sort_order, create_time, update_time)
+        VALUES (#{name}, #{durationMinutes}, #{price}, #{discount}, #{description}, #{isEnabled}, #{sortOrder}, NOW(), NOW())
+    </insert>
+    
+    <!-- 根据ID删除套餐 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM package WHERE id = #{id}
+    </delete>
+    
+    <!-- 更新套餐 -->
+    <update id="update" parameterType="com.example.studyroom.entity.PackageInfo">
+        UPDATE package
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="durationMinutes != null">
+                duration_minutes = #{durationMinutes},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="discount != null">
+                discount = #{discount},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            <if test="isEnabled != null">
+                is_enabled = #{isEnabled},
+            </if>
+            <if test="sortOrder != null">
+                sort_order = #{sortOrder},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据ID查询套餐 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM package
+        WHERE id = #{id}
+    </select>
+    
+    <!-- 查询所有套餐 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM package
+        ORDER BY sort_order ASC, create_time DESC
+    </select>
+    
+    <!-- 查询启用的套餐 -->
+    <select id="selectEnabled" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM package
+        WHERE is_enabled = 1
+        ORDER BY sort_order ASC, create_time DESC
+    </select>
+    
+    <!-- 根据状态查询套餐 -->
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM package
+        WHERE is_enabled = #{isEnabled}
+        ORDER BY sort_order ASC, create_time DESC
+    </select>
+    
+    <!-- 分页查询套餐 -->
+    <select id="selectByPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM package
+        ORDER BY sort_order ASC, create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 统计套餐总数 -->
+    <select id="countAll" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM package
+    </select>
+    
+    <!-- 更新套餐状态 -->
+    <update id="updateStatus">
+        UPDATE package 
+        SET is_enabled = #{isEnabled}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据时长查询套餐 -->
+    <select id="selectByDuration" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM package
+        WHERE duration_minutes = #{durationMinutes} AND is_enabled = 1
+        ORDER BY sort_order ASC
+    </select>
+    
+</mapper>

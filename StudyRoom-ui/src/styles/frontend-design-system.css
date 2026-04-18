@@ -1,0 +1,361 @@
+/* Frontend Design System - 现代学术实验室风格 */
+/* 避免通用AI美学，创造独特的视觉体验 */
+
+:root {
+  /* 主色调 - 实验室风格 */
+  --lab-deep-blue: #0a1628;
+  --lab-bright-blue: #3b82f6;
+  --lab-accent-yellow: #fbbf24;
+  --lab-accent-orange: #f97316;
+  --lab-clean-white: #f8fafc;
+  --lab-warm-gray: #94a3b8;
+  --lab-dark-gray: #1e293b;
+
+  /* 背景纹理 */
+  --lab-grid-pattern:
+    linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+
+  /* 字体 - 避免Inter等通用字体 */
+  --font-display: 'Space Grotesk', 'Impact', 'Arial Black', sans-serif;
+  --font-body: 'JetBrains Mono', 'Courier New', monospace;
+  --font-accent: 'Playfair Display', 'Georgia', serif;
+
+  /* 动画 */
+  --lab-transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --lab-transition-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --lab-transition-sharp: cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+/* 基础重置 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--lab-clean-white);
+  background-image: var(--lab-grid-pattern);
+  background-size: 20px 20px;
+  line-height: 1.6;
+}
+
+/* 排版系统 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+h2 {
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.display-text {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* 独特的按钮设计 */
+.lab-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem 2rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--lab-clean-white);
+  background: var(--lab-deep-blue);
+  border: none;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  cursor: pointer;
+  transition: all 0.3s var(--lab-transition-sharp);
+  overflow: hidden;
+}
+
+.lab-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--lab-bright-blue);
+  opacity: 0;
+  transition: opacity 0.3s var(--lab-transition-sharp);
+}
+
+.lab-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 8px 0 rgba(10, 22, 40, 0.3);
+}
+
+.lab-button:hover::before {
+  opacity: 1;
+}
+
+.lab-button:active {
+  transform: translateY(0);
+  box-shadow: 2px 4px 0 rgba(10, 22, 40, 0.3);
+}
+
+.lab-button-secondary {
+  background: transparent;
+  color: var(--lab-deep-blue);
+  border: 2px solid var(--lab-deep-blue);
+}
+
+.lab-button-accent {
+  background: var(--lab-accent-yellow);
+  color: var(--lab-deep-blue);
+}
+
+/* 独特的卡片设计 */
+.lab-card {
+  position: relative;
+  background: white;
+  border: 3px solid var(--lab-deep-blue);
+  padding: 0;
+  overflow: hidden;
+  transition: all 0.4s var(--lab-transition-smooth);
+}
+
+.lab-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--lab-deep-blue),
+    var(--lab-accent-yellow) 10px,
+    var(--lab-deep-blue) 20px
+  );
+}
+
+.lab-card:hover {
+  transform: translateY(-4px) rotate(-1deg);
+  box-shadow: 8px 16px 0 rgba(10, 22, 40, 0.15);
+}
+
+/* 几何装饰元素 */
+.lab-geometric-decoration {
+  position: absolute;
+  pointer-events: none;
+}
+
+.lab-circle {
+  border-radius: 50%;
+  border: 2px solid var(--lab-accent-yellow);
+  opacity: 0.3;
+}
+
+.lab-square {
+  border: 2px solid var(--lab-bright-blue);
+  opacity: 0.2;
+  transform: rotate(45deg);
+}
+
+.lab-cross {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
+.lab-cross::before,
+.lab-cross::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--lab-accent-orange);
+  transform: translate(-50%, -50%);
+}
+
+.lab-cross::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* 动画效果 */
+@keyframes labFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes labPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes labSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 标签和徽章 */
+.lab-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: var(--lab-accent-yellow);
+  color: var(--lab-deep-blue);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+.lab-badge-blue {
+  background: var(--lab-bright-blue);
+  color: white;
+}
+
+.lab-badge-orange {
+  background: var(--lab-accent-orange);
+  color: white;
+}
+
+/* 输入框设计 */
+.lab-input {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  padding: 1rem;
+  background: white;
+  border: 2px solid var(--lab-warm-gray);
+  transition: all 0.3s var(--lab-transition-sharp);
+}
+
+.lab-input:focus {
+  outline: none;
+  border-color: var(--lab-deep-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* 导航栏 */
+.lab-navbar {
+  background: var(--lab-deep-blue);
+  border-bottom: 4px solid var(--lab-accent-yellow);
+  padding: 1rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* 页面加载动画 */
+.lab-page-load {
+  animation: labSlideIn 0.8s var(--lab-transition-bounce) backwards;
+}
+
+.lab-page-load:nth-child(1) { animation-delay: 0.1s; }
+.lab-page-load:nth-child(2) { animation-delay: 0.2s; }
+.lab-page-load:nth-child(3) { animation-delay: 0.3s; }
+.lab-page-load:nth-child(4) { animation-delay: 0.4s; }
+
+/* 状态指示器 */
+.lab-status {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: labPulse 2s ease-in-out infinite;
+}
+
+.lab-status-available {
+  background: #10b981;
+}
+
+.lab-status-occupied {
+  background: #ef4444;
+}
+
+.lab-status-reserved {
+  background: #f59e0b;
+}
+
+/* 实用工具类 */
+.lab-section {
+  padding: 4rem 2rem;
+  position: relative;
+}
+
+.lab-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 2rem;
+  right: 2rem;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lab-deep-blue),
+    var(--lab-accent-yellow) 10px,
+    var(--lab-deep-blue) 20px
+  );
+}
+
+.lab-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.lab-grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.lab-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.lab-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.lab-grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 768px) {
+  .lab-grid-2,
+  .lab-grid-3,
+  .lab-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 响应式字体 */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 2rem;
+  }
+
+  .lab-button {
+    padding: 0.875rem 1.5rem;
+  }
+}

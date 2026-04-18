@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预约倒计时问题诊断</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .section.warning {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .section.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .section.success {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .step {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        code {
+            background: #1e293b;
+            color: #10b981;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .sql-block {
+            background: #1e293b;
+            color: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .button.secondary {
+            background: #6b7280;
+        }
+
+        .button.secondary:hover {
+            background: #4b5563;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status.ok {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .warning-box {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .warning-box h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 预约倒计时问题诊断</h1>
+        <p class="subtitle">帮助你快速定位和修复预约倒计时显示 00:00:00 的问题</p>
+
+        <div class="section error">
+            <h2>⚠️ 问题症状</h2>
+            <div class="step">
+                <span class="step-number">1</span>
+                预约座位后，"我的座位"页面显示的倒计时为 <code>00:00:00</code>
+            </div>
+            <div class="step">
+                <span class="step-number">2</span>
+                倒计时应该显示15分钟的预约保留期，但实际显示为0
+            </div>
+        </div>
+
+        <div class="section warning">
+            <h2>🔍 问题原因</h2>
+            <p>数据库表 <code>order</code> 缺少 <code>reservation_expire_time</code> 字段，导致：</p>
+            <ul>
+                <li>后端无法存储预约过期时间（预约时间 + 15分钟）</li>
+                <li>前端获取订单数据时，<code>reservationExpireTime</code> 字段为 <code>null</code></li>
+                <li>前端计算倒计时使用的是 <code>endTime</code> 字段，但预约时该字段为空</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>✅ 解决方案</h2>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>运行数据库迁移脚本</strong>
+                <div style="margin-top: 15px;">
+                    <p>选择以下方式之一：</p>
+                    <button class="button" onclick="runBatchFile()">
+                        🖥️ 运行 run_migration.bat
+                    </button>
+                    <button class="button secondary" onclick="showManualSQL()">
+                        📝 手动执行SQL
+                    </button>
+                </div>
+                <div id="manualSQL" style="display: none; margin-top: 15px;">
+                    <p><strong>手动执行步骤：</strong></p>
+                    <ol style="margin-left: 20px;">
+                        <li>打开MySQL命令行或管理工具（Navicat、phpMyAdmin等）</li>
+                        <li>选择数据库 <code>studyroom</code></li>
+                        <li>执行以下SQL语句：</li>
+                    </ol>
+                    <div class="sql-block">ALTER TABLE `order`
+ADD COLUMN reservation_expire_time TIMESTAMP NULL COMMENT '预约过期时间（预约时间+15分钟）'
+AFTER actual_end_time;
+
+CREATE INDEX idx_reservation_expire_time ON `order`(reservation_expire_time);</div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>重启后端服务</strong>
+                <div style="margin-top: 10px;">
+                    <p>执行SQL后，必须重启后端服务以清除MyBatis缓存：</p>
+                    <div class="sql-block"># 停止当前运行的后端服务（Ctrl+C）
+# 然后重新启动
+mvn spring-boot:run</div>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>验证修复</strong>
+                <div style="margin-top: 10px;">
+                    <p>完成上述步骤后：</p>
+                    <ol style="margin-left: 20px;">
+                        <li>清空浏览器缓存（Ctrl+Shift+Delete）</li>
+                        <li>重新登录系统</li>
+                        <li>预约一个座位</li>
+                        <li>打开浏览器开发者工具（F12）查看控制台</li>
+                        <li>访问"我的座位"页面</li>
+                        <li>查看控制台输出，应该看到类似：</li>
+                    </ol>
+                    <div class="sql-block">=== 订单详细信息 ===
+订单ID: 123
+订单状态: 1 (1=已预约, 2=使用中)
+所有时间字段：
+  - startTime: null
+  - endTime: null
+  - reservationExpireTime: 2026-03-18T15:30:00
+  - actualEndTime: null
+  - createTime: 2026-03-18T15:15:00
+✅ 预约状态，应使用 reservationExpireTime 计算倒计时
+   预约过期时间: 2026-03-18T15:30:00
+   预约保留期时长: 15 分钟 (预期: 15分钟)
+====================</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section success">
+            <h2>🎯 预期效果</h2>
+            <p>修复完成后，预约倒计时应该：</p>
+            <ul>
+                <li>✅ 预约成功后显示15分钟倒计时（如 00:14:59）</li>
+                <li>✅ 标签显示"预约保留期"</li>
+                <li>✅ 提示"请在 XX:XX 前点击开始使用"</li>
+                <li>✅ 显示提示"⚠️ 开始使用后才开始计算套餐时长"</li>
+                <li>✅ 点击"开始使用"后，倒计时重置为套餐时长（如120分钟）</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🔧 仍需帮助？</h2>
+            <p>如果问题仍未解决，请检查：</p>
+            <ol style="margin-left: 20px;">
+                <li>确认数据库表已添加 <code>reservation_expire_time</code> 字段</li>
+                <li>确认后端服务已重启</li>
+                <li>检查浏览器控制台是否有错误信息</li>
+                <li>检查后端日志是否有SQL错误</li>
+            </ol>
+        </div>
+
+        <div class="warning-box">
+            <h3>⚠️ 重要提示</h3>
+            <p><strong>不要跳过任何步骤！</strong></p>
+            <ul>
+                <li>如果不添加数据库字段，倒计时将永远显示 00:00:00</li>
+                <li>如果不重启后端，MyBatis会继续使用旧的表结构</li>
+                <li>如果不清除浏览器缓存，可能看到旧的JavaScript代码</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function runBatchFile() {
+            alert('请按以下步骤操作：\n\n1. 找到项目根目录的 run_migration.bat 文件\n2. 双击运行该文件\n3. 按照屏幕提示完成数据库迁移\n4. 运行完成后，重启后端服务');
+        }
+
+        function showManualSQL() {
+            const manualSQL = document.getElementById('manualSQL');
+            manualSQL.style.display = manualSQL.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 自动检测问题
+        window.onload = function() {
+            console.log('🔍 诊断页面已加载');
+            console.log('请按照页面上的步骤修复问题');
+        };
+    </script>
+</body>
+</html>

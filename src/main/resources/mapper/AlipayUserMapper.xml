@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studyroom.mapper.AlipayUserMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.studyroom.entity.AlipayUser">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="account" property="account" jdbcType="VARCHAR"/>
+        <result column="payment_password" property="paymentPassword" jdbcType="VARCHAR"/>
+        <result column="balance" property="balance" jdbcType="DECIMAL"/>
+        <result column="nickname" property="nickname" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="TINYINT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, account, payment_password, balance, nickname, status, create_time, update_time
+    </sql>
+
+    <select id="selectByAccount" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM alipay_user
+        WHERE account = #{account}
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM alipay_user
+        WHERE id = #{id}
+    </select>
+
+    <update id="deductBalanceAtomic">
+        UPDATE alipay_user
+        SET balance = balance - #{amount}, update_time = NOW()
+        WHERE id = #{id} AND balance >= #{amount} AND status = 1
+    </update>
+
+    <insert id="insert" parameterType="com.example.studyroom.entity.AlipayUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO alipay_user (account, payment_password, balance, nickname, status, create_time, update_time)
+        VALUES (#{account}, #{paymentPassword}, #{balance}, #{nickname}, #{status}, NOW(), NOW())
+    </insert>
+
+</mapper>

@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studyroom.mapper.OrderMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.studyroom.entity.Order">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="order_number" property="orderNumber" jdbcType="VARCHAR"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="seat_id" property="seatId" jdbcType="BIGINT"/>
+        <result column="package_id" property="packageId" jdbcType="BIGINT"/>
+        <result column="start_time" property="startTime" jdbcType="TIMESTAMP"/>
+        <result column="end_time" property="endTime" jdbcType="TIMESTAMP"/>
+        <result column="actual_end_time" property="actualEndTime" jdbcType="TIMESTAMP"/>
+        <result column="reservation_expire_time" property="reservationExpireTime" jdbcType="TIMESTAMP"/>
+        <result column="actual_duration_minutes" property="actualDurationMinutes" jdbcType="INTEGER"/>
+        <result column="refund_amount" property="refundAmount" jdbcType="DECIMAL"/>
+        <result column="total_amount" property="totalAmount" jdbcType="DECIMAL"/>
+        <result column="status" property="status" jdbcType="TINYINT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="version" property="version" jdbcType="INTEGER"/>
+    </resultMap>
+    
+    <!-- 包含座位信息的结果映射 -->
+    <resultMap id="OrderWithSeatResultMap" type="com.example.studyroom.entity.Order" extends="BaseResultMap">
+        <association property="seat" javaType="com.example.studyroom.entity.Seat">
+            <id column="seat_id" property="id" jdbcType="BIGINT"/>
+            <result column="seat_number" property="seatNumber" jdbcType="VARCHAR"/>
+            <result column="seat_name" property="seatName" jdbcType="VARCHAR"/>
+            <result column="seat_area" property="area" jdbcType="VARCHAR"/>
+            <result column="seat_type" property="type" jdbcType="TINYINT"/>
+        </association>
+    </resultMap>
+    
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, order_number, user_id, seat_id, package_id,
+        start_time,
+        end_time,
+        actual_end_time,
+        reservation_expire_time,
+        actual_duration_minutes, refund_amount, total_amount, status,
+        create_time,
+        update_time,
+        version
+    </sql>
+    
+    <!-- 插入订单 -->
+    <insert id="insert" parameterType="com.example.studyroom.entity.Order" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `order` (order_number, user_id, seat_id, package_id, start_time, end_time,
+                           actual_end_time, reservation_expire_time, actual_duration_minutes, refund_amount, total_amount, status, create_time, update_time, version)
+        VALUES (#{orderNumber}, #{userId}, #{seatId}, #{packageId}, #{startTime}, #{endTime},
+                #{actualEndTime}, #{reservationExpireTime}, #{actualDurationMinutes}, 0, #{totalAmount}, #{status}, NOW(), NOW(), 0)
+    </insert>
+    
+    <!-- 根据ID删除订单 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM `order` WHERE id = #{id}
+    </delete>
+    
+    <!-- 更新订单 -->
+    <update id="update" parameterType="com.example.studyroom.entity.Order">
+        UPDATE `order`
+        <set>
+            <if test="orderNumber != null and orderNumber != ''">
+                order_number = #{orderNumber},
+            </if>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="seatId != null">
+                seat_id = #{seatId},
+            </if>
+            <if test="packageId != null">
+                package_id = #{packageId},
+            </if>
+            <if test="startTime != null">
+                start_time = #{startTime},
+            </if>
+            <if test="endTime != null">
+                end_time = #{endTime},
+            </if>
+            <if test="actualEndTime != null">
+                actual_end_time = #{actualEndTime},
+            </if>
+            <if test="reservationExpireTime != null">
+                reservation_expire_time = #{reservationExpireTime},
+            </if>
+            <if test="actualDurationMinutes != null">
+                actual_duration_minutes = #{actualDurationMinutes},
+            </if>
+            <if test="refundAmount != null">
+                refund_amount = #{refundAmount},
+            </if>
+            <if test="totalAmount != null">
+                total_amount = #{totalAmount},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据ID查询订单 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE id = #{id}
+    </select>
+    
+    <!-- 根据订单号查询订单 -->
+    <select id="selectByOrderNumber" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE order_number = #{orderNumber}
+    </select>
+    
+    <!-- 查询所有订单 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 根据用户ID查询订单 -->
+    <select id="selectByUserId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 根据座位ID查询订单 -->
+    <select id="selectBySeatId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE seat_id = #{seatId}
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 根据状态查询订单 -->
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE status = #{status}
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 分页查询订单 -->
+    <select id="selectByPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <!-- 统计订单总数 -->
+    <select id="count" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM `order`
+    </select>
+    
+    <!-- 根据用户ID和状态查询订单 -->
+    <select id="selectByUserIdAndStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE user_id = #{userId} AND status = #{status}
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 查询用户当前正在使用的订单 -->
+    <select id="selectCurrentOrderByUserId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE user_id = #{userId} AND status IN (1, 2)
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+    
+    <!-- 查询座位当前正在使用的订单 -->
+    <select id="selectCurrentOrderBySeatId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE seat_id = #{seatId} AND status IN (1, 2)
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+    
+    <!-- 查询过期的订单 -->
+    <select id="selectExpiredOrders" parameterType="java.time.LocalDateTime" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE status IN (1, 2)
+          AND (
+            (status = 1 AND reservation_expire_time IS NOT NULL AND reservation_expire_time &lt;= #{currentTime})
+            OR
+            (status = 1 AND reservation_expire_time IS NULL AND end_time IS NOT NULL AND end_time &lt;= #{currentTime})
+            OR
+            (status = 1 AND reservation_expire_time IS NULL AND end_time IS NULL AND create_time &lt;= DATE_SUB(#{currentTime}, INTERVAL 30 MINUTE))
+            OR
+            (status = 2 AND end_time IS NOT NULL AND end_time &lt;= #{currentTime})
+            OR
+            (status = 2 AND end_time IS NULL AND create_time &lt;= DATE_SUB(#{currentTime}, INTERVAL 24 HOUR))
+          )
+        ORDER BY COALESCE(reservation_expire_time, end_time, create_time) ASC
+    </select>
+
+    <!-- 查询即将过期的订单 -->
+    <select id="selectOrdersExpiringSoon" parameterType="java.time.LocalDateTime" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE status IN (1, 2)
+          AND (
+            (status = 1 AND reservation_expire_time IS NOT NULL AND reservation_expire_time &lt;= #{warningTime} AND reservation_expire_time > NOW())
+            OR
+            (status = 1 AND reservation_expire_time IS NULL AND end_time IS NOT NULL AND end_time &lt;= #{warningTime} AND end_time > NOW())
+            OR
+            (status = 2 AND end_time IS NOT NULL AND end_time &lt;= #{warningTime} AND end_time > NOW())
+          )
+        ORDER BY COALESCE(reservation_expire_time, end_time) ASC
+    </select>
+    
+    <!-- 查询当前正在进行的订单 -->
+    <select id="selectCurrentOrders" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE status IN (1, 2)
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 根据日期范围查询订单 -->
+    <select id="selectOrdersByDateRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE create_time &gt;= #{startTime} AND create_time &lt; #{endTime}
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 更新订单状态 -->
+    <update id="updateStatus">
+        UPDATE `order`
+        SET status = #{status}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 更新订单结束时间 -->
+    <update id="updateEndTime">
+        UPDATE `order`
+        SET end_time = #{endTime}, 
+            actual_duration_minutes = #{actualDurationMinutes},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据时间范围查询订单 -->
+    <select id="selectByTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE create_time BETWEEN #{startTime} AND #{endTime}
+        ORDER BY create_time DESC
+    </select>
+    
+    <!-- 统计用户订单数量 -->
+    <select id="countByUserId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM `order` WHERE user_id = #{userId}
+    </select>
+    
+    <!-- 统计用户消费金额（扣除退款） -->
+    <select id="sumAmountByUserId" parameterType="java.lang.Long" resultType="java.lang.Double">
+        SELECT COALESCE(SUM(total_amount - COALESCE(refund_amount, 0)), 0) FROM `order` WHERE user_id = #{userId} AND status IN (1, 2, 3)
+    </select>
+    
+    <!-- 根据用户ID查询订单（包含座位信息） -->
+    <select id="selectByUserIdWithSeat" parameterType="java.lang.Long" resultMap="OrderWithSeatResultMap">
+        SELECT
+            o.id, o.order_number, o.user_id, o.seat_id, o.package_id,
+            o.start_time,
+            o.end_time,
+            o.actual_end_time,
+            o.reservation_expire_time,
+            o.actual_duration_minutes, o.total_amount, o.status,
+            o.create_time,
+            o.update_time,
+            o.version,
+            s.seat_number, s.seat_name, s.area as seat_area, s.type as seat_type
+        FROM `order` o
+        LEFT JOIN seat s ON o.seat_id = s.id
+        WHERE o.user_id = #{userId}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 使用乐观锁更新订单状态 -->
+    <update id="updateStatusWithOptimisticLock">
+        UPDATE `order`
+        SET status = #{newStatus}, 
+            version = version + 1,
+            update_time = NOW()
+        WHERE id = #{id} 
+          AND status = #{oldStatus}
+          AND version = #{version}
+    </update>
+
+    <!-- 使用乐观锁更新订单 -->
+    <update id="updateWithVersion" parameterType="com.example.studyroom.entity.Order">
+        UPDATE `order`
+        <set>
+            <if test="orderNumber != null and orderNumber != ''">
+                order_number = #{orderNumber},
+            </if>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="seatId != null">
+                seat_id = #{seatId},
+            </if>
+            <if test="packageId != null">
+                package_id = #{packageId},
+            </if>
+            <if test="startTime != null">
+                start_time = #{startTime},
+            </if>
+            <if test="endTime != null">
+                end_time = #{endTime},
+            </if>
+            <if test="actualEndTime != null">
+                actual_end_time = #{actualEndTime},
+            </if>
+            <if test="reservationExpireTime != null">
+                reservation_expire_time = #{reservationExpireTime},
+            </if>
+            <if test="actualDurationMinutes != null">
+                actual_duration_minutes = #{actualDurationMinutes},
+            </if>
+            <if test="refundAmount != null">
+                refund_amount = #{refundAmount},
+            </if>
+            <if test="totalAmount != null">
+                total_amount = #{totalAmount},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            version = version + 1,
+            update_time = NOW()
+        </set>
+        WHERE id = #{id} AND version = #{version}
+    </update>
+
+    <!-- 根据ID查询订单（悲观锁） -->
+    <select id="selectByIdForUpdate" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM `order`
+        WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <!-- 查询已完成订单（用于统计） -->
+    <select id="findCompletedOrdersBetween" resultType="java.util.Map">
+        SELECT
+            id,
+            order_number,
+            user_id,
+            seat_id,
+            start_time,
+            end_time,
+            actual_duration_minutes,
+            total_amount,
+            refund_amount,
+            create_time
+        FROM `order`
+        WHERE status = 3
+          AND start_time >= #{startTime}
+          AND start_time &lt;= #{endTime}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计时间范围内的收入（扣除退款） -->
+    <select id="sumRevenueBetween" resultType="java.lang.Double">
+        SELECT COALESCE(SUM(total_amount - COALESCE(refund_amount, 0)), 0)
+        FROM `order`
+        WHERE status = 3
+          AND start_time >= #{startTime}
+          AND start_time &lt;= #{endTime}
+    </select>
+
+    <!-- 统计时间范围内已完成的订单数量 -->
+    <select id="countCompletedOrdersBetween" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM `order`
+        WHERE status = 3
+          AND start_time >= #{startTime}
+          AND start_time &lt;= #{endTime}
+    </select>
+
+    <!-- 统计用户在时间范围内的订单数量（仅已完成） -->
+    <select id="countByUserIdAndDateRange" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM `order`
+        WHERE user_id = #{userId}
+          AND status = 3
+          AND start_time >= #{startTime}
+          AND start_time &lt;= #{endTime}
+    </select>
+
+    <!-- 统计用户在时间范围内的消费金额（扣除退款） -->
+    <select id="sumAmountByUserIdAndDateRange" resultType="java.lang.Double">
+        SELECT COALESCE(SUM(total_amount - COALESCE(refund_amount, 0)), 0)
+        FROM `order`
+        WHERE user_id = #{userId}
+          AND status = 3
+          AND start_time >= #{startTime}
+          AND start_time &lt;= #{endTime}
+    </select>
+
+    <!-- 更新订单退款金额 -->
+    <update id="updateRefundAmount">
+        UPDATE `order`
+        SET refund_amount = #{refundAmount},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

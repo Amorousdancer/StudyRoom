@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studyroom.mapper.SeatUsageMapper">
+
+    <select id="findUsagesBetween" resultType="java.util.Map">
+        SELECT 
+            o.id,
+            o.user_id,
+            o.seat_id,
+            o.start_time,
+            o.end_time,
+            o.actual_duration_minutes,
+            o.total_amount
+        FROM `order` o
+        WHERE o.status = 3
+          AND o.start_time >= #{startTime}
+          AND o.start_time &lt;= #{endTime}
+        ORDER BY o.start_time DESC
+    </select>
+
+    <select id="countDistinctUsersBetween" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT user_id)
+        FROM `order`
+        WHERE status = 3
+          AND start_time >= #{startTime}
+          AND start_time &lt;= #{endTime}
+    </select>
+
+    <select id="sumUsageMinutesBySeat" resultType="java.lang.Long">
+        SELECT COALESCE(SUM(actual_duration_minutes), 0)
+        FROM `order`
+        WHERE seat_id = #{seatId}
+          AND status = 3
+          AND start_time >= #{startTime}
+          AND start_time &lt;= #{endTime}
+    </select>
+
+    <select id="sumUsageMinutesByUser" resultType="java.lang.Long">
+        SELECT COALESCE(SUM(actual_duration_minutes), 0)
+        FROM `order`
+        WHERE user_id = #{userId}
+          AND status = 3
+          AND start_time >= #{startTime}
+          AND start_time &lt;= #{endTime}
+    </select>
+
+</mapper>

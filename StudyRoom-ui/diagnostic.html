@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预约计时诊断工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            margin: 5px;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .data-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        .data-label {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .data-value {
+            color: #333;
+            font-size: 16px;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 预约计时诊断工具</h1>
+
+        <!-- 步骤1：测试预约 -->
+        <div class="section">
+            <h2>步骤 1：创建测试预约</h2>
+            <button onclick="createReservation()">创建测试预约</button>
+            <div id="reservationResult"></div>
+        </div>
+
+        <!-- 步骤2：查看订单数据 -->
+        <div class="section">
+            <h2>步骤 2：查看订单数据</h2>
+            <button onclick="checkOrderData()">查看当前订单</button>
+            <div id="orderData"></div>
+        </div>
+
+        <!-- 步骤3：分析结果 -->
+        <div class="section">
+            <h2>步骤 3：结果分析</h2>
+            <button onclick="analyzeResults()">分析结果</button>
+            <div id="analysis"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://47.100.77.26:8081';
+
+        async function createReservation() {
+            const resultDiv = document.getElementById('reservationResult');
+            resultDiv.innerHTML = '<p>正在创建预约...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/seat-reservation/reserve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: 1,
+                        seatId: 1,
+                        packageId: 1
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <span class="status status-success">✓ 预约创建成功</span>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                    // 自动进入下一步
+                    setTimeout(() => checkOrderData(), 1000);
+                } else {
+                    resultDiv.innerHTML = `
+                        <span class="status status-error">✗ 预约失败</span>
+                        <p>${data.message}</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <span class="status status-error">✗ 请求失败</span>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+
+        async function checkOrderData() {
+            const resultDiv = document.getElementById('orderData');
+            resultDiv.innerHTML = '<p>正在查询订单...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/orders/user/1/current`);
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    const order = data.data;
+                    const startTime = new Date(order.startTime);
+                    const endTime = new Date(order.endTime);
+                    const minutesDiff = Math.floor((endTime - startTime) / 60000);
+
+                    resultDiv.innerHTML = `
+                        <span class="status status-success">✓ 查询成功</span>
+                        <div class="data-grid">
+                            <div class="data-item">
+                                <div class="data-label">订单状态</div>
+                                <div class="data-value">
+                                    ${order.status} <span class="highlight">(${order.status === 1 ? '已预约' : '使用中'})</span>
+                                </div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">订单ID</div>
+                                <div class="data-value">#${order.id}</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">开始时间</div>
+                                <div class="data-value">${startTime.toLocaleString('zh-CN')}</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">结束时间</div>
+                                <div class="data-value">${endTime.toLocaleString('zh-CN')}</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">时间跨度</div>
+                                <div class="data-value highlight">${minutesDiff} 分钟</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">实际开始时间</div>
+                                <div class="data-value">${order.actualEndTime ? new Date(order.actualEndTime).toLocaleString('zh-CN') : 'null'}</div>
+                            </div>
+                        </div>
+                        <pre style="margin-top: 15px;">完整数据：${JSON.stringify(order, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <span class="status status-warning">⚠ 暂无订单数据</span>
+                        <p>请先创建预约</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <span class="status status-error">✗ 查询失败</span>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+
+        function analyzeResults() {
+            const analysisDiv = document.getElementById('analysis');
+
+            // 从订单数据中提取信息
+            const orderDataDiv = document.getElementById('orderData');
+            const hasOrder = orderDataDiv.querySelector('.data-value');
+
+            if (!hasOrder) {
+                analysisDiv.innerHTML = `
+                    <span class="status status-warning">⚠ 请先查看订单数据</span>
+                `;
+                return;
+            }
+
+            try {
+                // 从DOM中提取数据（简化版）
+                const statusText = document.querySelector('#orderData .highlight').textContent;
+                const minutesText = document.querySelectorAll('#orderData .highlight')[1].textContent;
+
+                const status = parseInt(document.querySelector('#orderData .data-value').textContent);
+                const minutes = parseInt(minutesText);
+
+                let analysis = '<h3>诊断结果：</h3>';
+
+                // 状态分析
+                if (status === 1) {
+                    analysis += '<p><strong>订单状态：</strong>已预约（正确）</p>';
+
+                    if (minutes === 15) {
+                        analysis += `
+                            <p><strong>时间跨度：</strong><span class="status status-success">✓ 正确（15分钟预约保留期）</span></p>
+                            <p><span class="status status-success">✓ 后端修复成功！</span></p>
+                            <p>前端应该显示：15分钟倒计时（黄色）</p>
+                        `;
+                    } else if (minutes === 120) {
+                        analysis += `
+                            <p><strong>时间跨度：</strong><span class="status status-error">✗ 错误（${minutes}分钟，应该是15分钟）</span></p>
+                            <p><span class="status status-error">✗ 后端未重启，还在运行旧代码！</span></p>
+                            <p><strong>解决方案：</strong></p>
+                            <pre>taskkill //F //IM java.exe
+mvn clean
+mvn spring-boot:run</pre>
+                        `;
+                    } else {
+                        analysis += `
+                            <p><strong>时间跨度：</strong><span class="status status-warning">⚠ 异常（${minutes}分钟）</span></p>
+                            <p>请检查后端日志</p>
+                        `;
+                    }
+                } else if (status === 2) {
+                    analysis += '<p><strong>订单状态：</strong>使用中</p>';
+
+                    if (minutes >= 60) {
+                        analysis += `
+                            <p><strong>时间跨度：</strong><span class="status status-success">✓ 正确（${minutes}分钟套餐时长）</span></p>
+                            <p>前端应该显示：套餐剩余时间（绿色）</p>
+                        `;
+                    } else {
+                        analysis += `
+                            <p><strong>时间跨度：</strong><span class="status status-warning">⚠ 可能不正确（${minutes}分钟）</span></p>
+                        `;
+                    }
+                }
+
+                analysisDiv.innerHTML = analysis;
+            } catch (error) {
+                analysisDiv.innerHTML = `
+                    <span class="status status-error">✗ 分析失败</span>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+
+        // 页面加载时自动检查
+        window.onload = function() {
+            console.log('诊断工具已加载');
+            console.log('后端地址:', API_BASE);
+        };
+    </script>
+</body>
+</html>
